@@ -8,6 +8,7 @@ import {
 } from "../../../api/services/bookingService";
 import { Experience } from "../../../api/services/catalogService";
 import { useBookings } from "../../../context/BookingsContext";
+import { useLanguage } from "../../../i18n/LanguageContext";
 import { getLocalDateString } from "../../../shared/utils/format";
 
 export interface BookingReceipt extends PaymentResponse {
@@ -30,6 +31,7 @@ function createInitialBreakdown(maxCapacity: number): GuestBreakdown {
 
 export function useCheckout(experience: Experience | null, onClose: () => void) {
   const { reloadBookings } = useBookings();
+  const { lang } = useLanguage();
 
   const [bookingDate, setBookingDate] = useState(() => getLocalDateString(1));
   const [guestBreakdown, setGuestBreakdown] = useState<GuestBreakdown>(() =>
@@ -143,7 +145,8 @@ export function useCheckout(experience: Experience | null, onClose: () => void) 
       if (stripeEnabled) {
         const checkoutSession = await bookingService.createStripeCheckoutSession(
           bookingIdToPay,
-          window.location.origin
+          window.location.origin,
+          lang
         );
         if (checkoutSession.mode === "stripe" && checkoutSession.checkout_url) {
           window.location.assign(checkoutSession.checkout_url);

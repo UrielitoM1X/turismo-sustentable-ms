@@ -27,7 +27,7 @@ export function useCreateExperienceForm({
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("Naturaleza");
-  const [borough, setBorough] = useState("Xochimilco");
+  const [borough, setBorough] = useState("Ciudad de Mexico");
   const [price, setPrice] = useState(650);
   const [duration, setDuration] = useState(180);
   const [capacity, setCapacity] = useState(10);
@@ -73,7 +73,7 @@ export function useCreateExperienceForm({
         const auditRes = await catalogService.submitAuditEvidence(
           `${businessName.trim()} — ${titleTrim}`,
           category,
-          `${descTrim} | Prácticas sustentables: ${practicesTrim} (${borough}, CDMX)`,
+          `${descTrim} | Prácticas sustentables: ${practicesTrim} (${borough}, México)`,
           Array.from(evidenceFiles!)
         );
         auditId = auditRes.audit_id;

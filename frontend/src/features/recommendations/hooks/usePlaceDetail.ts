@@ -34,7 +34,7 @@ export function usePlaceDetail(categorySlug?: string, placeSlug?: string) {
 
   const placeName = useMemo(() => {
     if (curatedDestination) return curatedDestination.name;
-    if (!placeSlug) return "CDMX";
+    if (!placeSlug) return "México";
     return decodeURIComponent(placeSlug)
       .replace(/-/g, " ")
       .replace(/\b\w/g, (letter) => letter.toUpperCase());

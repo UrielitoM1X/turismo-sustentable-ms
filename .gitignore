@@ -48,3 +48,14 @@ pg_data/
 mongo_data/
 redis_data/
 minio_data/
+
+# Repomix
+repomix-output-admin.md
+repomix-output-auth-be.md
+repomix-output-auth-fe.md
+repomix-output-bookings.md
+repomix-output-layout.md
+
+# Tunel
+docker-compose.tunnel.yml
+gateway/nginx.tunnel.conf

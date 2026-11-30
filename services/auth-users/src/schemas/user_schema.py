@@ -61,9 +61,26 @@ class TouristPreferencesUpdate(BaseModel):
     accessibility_needs: list[Annotated[str, Field(min_length=1, max_length=80)]] = Field(max_length=20)
 
 
+class OAuthLoginRequest(BaseModel):
+    # Validar solicitud de autenticacion social con Google (Gmail) o Facebook
+    provider: Literal["google", "facebook"]
+    token: str = Field(min_length=10, max_length=4096)
+    preferred_language: Literal["es", "en"] = "es"
+
+
+class OAuthConfigResponse(BaseModel):
+    # Exponer configuracion publica de proveedores OAuth activos
+    google_enabled: bool
+    google_client_id: Optional[str] = None
+    facebook_enabled: bool
+    facebook_app_id: Optional[str] = None
+
+
 class TokenResponse(BaseModel):
     # Definir respuesta estandar tras autenticacion exitosa
     access_token: str
     token_type: str = "bearer"
     role: str
     user_id: int
+    email: Optional[str] = None
+    full_name: Optional[str] = None

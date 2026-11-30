@@ -14,45 +14,75 @@ def _normalize(text: str) -> str:
 
 def _score_experience(exp: dict, prefs: RecommendationRequest) -> tuple[int, list[str]]:
     # Calcular puntaje de afinidad y generar razones explicables para la UI
+    is_en = prefs.preferred_language == "en"
     score = 0
-    reasons = []
+    reasons: list[str] = []
 
     normalized_interests = {_normalize(i) for i in prefs.travel_interests if _normalize(i)}
     if _normalize(exp.get("category", "")) in normalized_interests:
         score += 40
-        reasons.append(f"Coincide con tu interes en {exp.get('category')}")
+        reasons.append(
+            f"Matches your interest in {exp.get('category')}"
+            if is_en
+            else f"Coincide con tu interes en {exp.get('category')}"
+        )
 
     if prefs.preferred_borough and _normalize(exp.get("borough_cdmx", "")) == _normalize(prefs.preferred_borough):
         score += 25
-        reasons.append(f"Ubicada en tu zona preferida ({prefs.preferred_borough})")
+        reasons.append(
+            f"Located in your preferred destination ({prefs.preferred_borough})"
+            if is_en
+            else f"Ubicada en tu destino preferido ({prefs.preferred_borough})"
+        )
 
     if prefs.requires_accessibility:
         if exp.get("accessible"):
             score += 20
-            reasons.append("Cuenta con accesibilidad verificada")
+            reasons.append(
+                "Verified accessibility available"
+                if is_en
+                else "Cuenta con accesibilidad verificada"
+            )
         else:
             score -= 50
 
     if prefs.with_pets:
         if exp.get("pet_friendly"):
             score += 20
-            reasons.append("Actividad apta para asistir con mascotas")
+            reasons.append(
+                "Pet-friendly experience"
+                if is_en
+                else "Actividad apta para asistir con mascotas"
+            )
         else:
             score -= 50
 
     if prefs.max_budget is not None and exp.get("price", 0) <= prefs.max_budget:
         score += 15
-        reasons.append("Dentro de tu presupuesto estimado")
+        reasons.append(
+            "Within your estimated budget"
+            if is_en
+            else "Dentro de tu presupuesto estimado"
+        )
 
     if not reasons:
-        reasons.append("Experiencia sustentable destacada en CDMX")
+        reasons.append(
+            "Featured sustainable experience in Mexico"
+            if is_en
+            else "Experiencia sustentable destacada en Mexico"
+        )
 
     return score, reasons
 
 
-async def generate_recommendations(prefs: RecommendationRequest) -> dict:
+async def generate_recommendations(
+    prefs: RecommendationRequest,
+    experiences: list[dict] | None = None,
+) -> dict:
     # Obtener catalogo vigente y ordenar experiencias por afinidad explicable
-    experiences = await fetch_active_experiences()
+    if experiences is None:
+        experiences = await fetch_active_experiences()
+
     has_explicit_criteria = bool(
         any(_normalize(i) for i in prefs.travel_interests)
         or (prefs.preferred_borough and _normalize(prefs.preferred_borough))
@@ -79,18 +109,42 @@ async def generate_recommendations(prefs: RecommendationRequest) -> dict:
 
 
 async def process_conversational_query(query: ChatAssistantRequest) -> dict:
-    # Interpretar intencion del mensaje y sugerir experiencias concretas
+    # Interpretar intencion del mensaje (ES/EN) y sugerir experiencias concretas
     text = _normalize(query.message)
+    is_en = query.preferred_language == "en"
 
-    # Detectar multiples categorias de forma independiente en lenguaje natural
     detected_categories: list[str] = []
-    if any(word in text for word in ["naturaleza", "bosque", "chinampa", "aire libre", "senderismo"]):
+    if any(
+        word in text
+        for word in [
+            "naturaleza", "bosque", "chinampa", "aire libre", "senderismo", "ecoturismo",
+            "nature", "forest", "hiking", "outdoors", "trail", "eco", "wildlife",
+        ]
+    ):
         detected_categories.append("Naturaleza")
-    if any(word in text for word in ["comida", "gastronomia", "taller", "cocina", "cafe"]):
+    if any(
+        word in text
+        for word in [
+            "comida", "gastronomia", "taller", "cocina", "cafe", "culinario",
+            "food", "gastronomy", "cooking", "coffee", "culinary", "eat", "taste",
+        ]
+    ):
         detected_categories.append("Gastronomia")
-    if any(word in text for word in ["cultura", "historia", "museo", "artesania", "barrio"]):
+    if any(
+        word in text
+        for word in [
+            "cultura", "historia", "museo", "artesania", "barrio", "tradicion",
+            "culture", "history", "museum", "craft", "heritage", "art", "tradition",
+        ]
+    ):
         detected_categories.append("Cultura")
-    if any(word in text for word in ["tranquilo", "relajar", "descanso", "silencio"]):
+    if any(
+        word in text
+        for word in [
+            "tranquilo", "relajar", "descanso", "silencio", "relax", "paz",
+            "quiet", "calm", "peaceful", "slow", "rest", "chill",
+        ]
+    ):
         detected_categories.append("Viajes Tranquilos")
 
     combined_interests: list[str] = []
@@ -101,27 +155,49 @@ async def process_conversational_query(query: ChatAssistantRequest) -> dict:
             seen_interests.add(norm)
             combined_interests.append(interest)
 
-    with_pets = any(word in text for word in ["perro", "mascota", "lomito"])
-    accessible = any(word in text for word in ["accesible", "silla de ruedas", "movilidad"])
+    with_pets = any(
+        word in text
+        for word in ["perro", "mascota", "lomito", "dog", "pet", "pets", "puppy"]
+    )
+    accessible = any(
+        word in text
+        for word in ["accesible", "silla de ruedas", "movilidad", "accessible", "wheelchair", "mobility"]
+    )
+
+    experiences = await fetch_active_experiences()
+    detected_location: str | None = None
+    for exp in experiences:
+        loc = str(exp.get("borough_cdmx") or "").strip()
+        if loc and _normalize(loc) in text:
+            detected_location = loc
+            break
 
     prefs = RecommendationRequest(
         travel_interests=combined_interests[:20],
+        preferred_borough=detected_location,
         requires_accessibility=accessible,
-        with_pets=with_pets
+        with_pets=with_pets,
+        preferred_language=query.preferred_language,
     )
-    rec_data = await generate_recommendations(prefs)
+    rec_data = await generate_recommendations(prefs, experiences=experiences)
     suggestions = rec_data["recommendations"][:3]
 
     if not suggestions:
         reply = (
-            "Aun no encontre experiencias publicadas con esos criterios exactos en CDMX. "
+            "I couldn't find published experiences matching those exact criteria in Mexico yet. "
+            "Try exploring categories such as Nature, Gastronomy, or Culture."
+            if is_en
+            else "Aun no encontre experiencias publicadas con esos criterios exactos en Mexico. "
             "Prueba explorar categorias como Naturaleza, Gastronomia o Cultura."
         )
     else:
         titles = ", ".join([item["experience"].get("title", "Experiencia") for item in suggestions])
         reply = (
-            f"Basado en lo que buscas, te sugiero revisar estas opciones sustentables en CDMX: {titles}. "
-            "Todas cuentan con validacion ambiental aprobada y control de cupo ecologico."
+            f"Based on what you're looking for, I recommend checking out these sustainable options in Mexico: {titles}. "
+            "All of them have approved environmental review and ecological capacity control."
+            if is_en
+            else f"Basado en lo que buscas, te sugiero revisar estas opciones sustentables en Mexico: {titles}. "
+            "Todas cuentan con revision ambiental aprobada y control de cupo ecologico."
         )
 
     return {

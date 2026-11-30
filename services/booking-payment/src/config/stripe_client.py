@@ -35,9 +35,27 @@ def create_checkout_session(
     base_amount: float,
     impact_contribution: float,
     frontend_origin: str,
+    locale: str = "es",
 ) -> dict[str, Any]:
     stripe.api_key = settings.stripe_api_key.strip()
     origin = (frontend_origin or settings.frontend_url).rstrip("/")
+    lang = "en" if str(locale or "").strip().lower().startswith("en") else "es"
+
+    guests_desc = (
+        f"{activity_date} · {guests_count} guest(s)"
+        if lang == "en"
+        else f"{activity_date} · {guests_count} visitante(s)"
+    )
+    impact_name = (
+        "Local Ecological Impact Fund (5%)"
+        if lang == "en"
+        else "Fondo de Impacto Ecológico Local (5%)"
+    )
+    impact_desc = (
+        "Direct contribution to conservation and reforestation in Mexico"
+        if lang == "en"
+        else "Aportación directa a conservación y reforestación en México"
+    )
 
     line_items: list[dict[str, Any]] = [
         {
@@ -46,7 +64,7 @@ def create_checkout_session(
                 "unit_amount": _to_cents(base_amount),
                 "product_data": {
                     "name": experience_title,
-                    "description": f"{activity_date} · {guests_count} visitante(s)",
+                    "description": guests_desc,
                 },
             },
             "quantity": 1,
@@ -61,8 +79,8 @@ def create_checkout_session(
                     "currency": "mxn",
                     "unit_amount": impact_cents,
                     "product_data": {
-                        "name": "Fondo de Impacto Ecológico Local (5%)",
-                        "description": "Aportación directa a conservación y reforestación en CDMX",
+                        "name": impact_name,
+                        "description": impact_desc,
                     },
                 },
                 "quantity": 1,
@@ -71,6 +89,7 @@ def create_checkout_session(
 
     session = stripe.checkout.Session.create(
         mode="payment",
+        locale=lang,
         payment_method_types=["card"],
         line_items=line_items,
         client_reference_id=str(booking_id),
@@ -78,6 +97,7 @@ def create_checkout_session(
             "booking_id": str(booking_id),
             "tourist_id": str(tourist_id),
             "experience_id": str(experience_id),
+            "locale": lang,
         },
         success_url=(
             f"{origin}/reservas?stripe_status=success"

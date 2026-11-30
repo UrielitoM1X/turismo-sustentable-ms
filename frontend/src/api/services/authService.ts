@@ -7,6 +7,15 @@ export interface AuthResponse {
   token_type?: string;
   role: UserRole;
   user_id?: number;
+  email?: string;
+  full_name?: string;
+}
+
+export interface OAuthConfigResponse {
+  google_enabled: boolean;
+  google_client_id?: string | null;
+  facebook_enabled: boolean;
+  facebook_app_id?: string | null;
 }
 
 export interface RegisterPayload {
@@ -49,6 +58,32 @@ export const authService = {
       body: JSON.stringify({ email, password }),
     });
     saveUserSession(res.access_token, res.role, email, res.user_id);
+    return res;
+  },
+
+  async getOAuthConfig(): Promise<OAuthConfigResponse> {
+    return httpRequest<OAuthConfigResponse>("/api/auth/users/oauth/config");
+  },
+
+  async oauthLogin(
+    provider: "google" | "facebook",
+    token: string,
+    preferredLanguage: "es" | "en" = "es"
+  ): Promise<AuthResponse> {
+    const res = await httpRequest<AuthResponse>("/api/auth/users/oauth/login", {
+      method: "POST",
+      body: JSON.stringify({
+        provider,
+        token,
+        preferred_language: preferredLanguage,
+      }),
+    });
+    saveUserSession(
+      res.access_token,
+      res.role,
+      res.full_name || res.email || provider,
+      res.user_id
+    );
     return res;
   },
 

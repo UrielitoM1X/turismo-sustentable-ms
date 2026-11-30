@@ -71,6 +71,7 @@ class StripeCheckoutSessionRequest(BaseModel):
     # Solicitar creacion de sesion alojada de Stripe Checkout para una pre-reserva
     booking_id: int = Field(gt=0)
     frontend_origin: Optional[str] = Field(default=None, max_length=255)
+    locale: Literal["es", "en"] = "es"
 
 
 class StripeVerifySessionRequest(BaseModel):

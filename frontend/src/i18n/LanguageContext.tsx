@@ -51,7 +51,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = lang === "es" ? "Turismo Sustentable CDMX" : "Sustainable Tourism CDMX";
+    document.title = lang === "es" ? "Turismo Sustentable México" : "Sustainable Tourism Mexico";
   }, [lang]);
 
   const t = useCallback(
@@ -69,8 +69,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   );
 
   const formatCategory = useCallback(
-    (category: string): string => {
-      const normalized = category.trim();
+    (category: string | null | undefined): string => {
+      const normalized = String(category || "").trim();
       const mapKey = `cat.${normalized}`;
       const dict = translations[lang] || translations.es;
       return dict[mapKey] ?? normalized;

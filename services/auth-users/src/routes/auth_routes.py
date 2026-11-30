@@ -6,12 +6,16 @@ from src.config.database import get_db
 from src.schemas.user_schema import (
     UserRegisterRequest,
     UserLoginRequest,
+    OAuthLoginRequest,
+    OAuthConfigResponse,
     TouristPreferencesUpdate,
     TokenResponse
 )
 from src.controllers.auth_controller import (
     register_user,
     authenticate_user,
+    authenticate_oauth_user,
+    get_oauth_config,
     get_current_user_profile,
     update_tourist_preferences
 )
@@ -43,6 +47,18 @@ def register(data: UserRegisterRequest, db: Session = Depends(get_db)):
 def login(credentials: UserLoginRequest, db: Session = Depends(get_db)):
     # Iniciar sesion y obtener token JWT
     return authenticate_user(db, credentials)
+
+
+@router.get("/oauth/config", response_model=OAuthConfigResponse)
+def oauth_config():
+    # Informar al frontend que proveedores sociales (Google / Facebook) estan habilitados
+    return get_oauth_config()
+
+
+@router.post("/oauth/login", response_model=TokenResponse)
+def oauth_login(data: OAuthLoginRequest, db: Session = Depends(get_db)):
+    # Iniciar sesion o registrar turista mediante Google (Gmail) o Facebook
+    return authenticate_oauth_user(db, data)
 
 
 @router.get("/me")

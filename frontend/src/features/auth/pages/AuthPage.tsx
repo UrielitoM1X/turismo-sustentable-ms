@@ -24,6 +24,8 @@ export default function AuthPage() {
     loading,
     toggleMode,
     handleSubmit,
+    handleGoogleLogin,
+    handleFacebookLogin,
   } = useAuthForm();
 
   return (
@@ -31,21 +33,12 @@ export default function AuthPage() {
       <div className="w-full max-w-md bg-white dark:bg-[#2A312C] rounded-[2rem] p-8 sm:p-10 shadow-sm border border-transparent dark:border-white/5">
         {mode === "login" ? (
           <>
-            <div className="w-12 h-12 rounded-full bg-[#EBE9E0] dark:bg-[#2A352F] flex items-center justify-center mb-6">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#3B523E"
-                className="dark:stroke-[#A5B29A]"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-              </svg>
+            <div className="w-14 h-14 rounded-full bg-[#80FFCC] p-2 flex items-center justify-center mb-6 shadow-sm">
+              <img
+                src="/logo-komuni.png"
+                alt={t("header.brand")}
+                className="w-full h-full object-contain"
+              />
             </div>
             <h2 className="font-serif text-3xl lg:text-4xl text-[#1E201D] dark:text-white mb-2">
               {t("auth.loginTitle")}
@@ -207,6 +200,43 @@ export default function AuthPage() {
               : t("auth.submitRegister")}
           </button>
         </form>
+
+        <div className="my-6 flex items-center gap-3">
+          <div className="h-px flex-1 bg-border" />
+          <span className="text-xs text-[#63665E] dark:text-[#9EA399]">
+            {t("auth.orContinueWith")}
+          </span>
+          <div className="h-px flex-1 bg-border" />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button
+            type="button"
+            disabled={loading}
+            onClick={handleGoogleLogin}
+            className="w-full h-11 px-4 rounded-xl border border-gray-200 dark:border-white/10 bg-[#F2EFE9] dark:bg-[#18201C] hover:border-[#728C69] text-[#1E201D] dark:text-white text-xs font-medium flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#EA4335"
+                d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12S6.7 21.6 12 21.6c6.9 0 9.2-4.8 9.2-7.3 0-.5-.1-.9-.1-1.3H12z"
+              />
+            </svg>
+            <span>{t("auth.continueGoogle")}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={loading}
+            onClick={handleFacebookLogin}
+            className="w-full h-11 px-4 rounded-xl border border-transparent bg-[#1877F2] hover:bg-[#166FE5] text-white text-xs font-medium flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.12 8.44 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.23.2 2.23.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99C18.34 21.12 22 16.99 22 12z" />
+            </svg>
+            <span>{t("auth.continueFacebook")}</span>
+          </button>
+        </div>
 
         <div className="mt-8 flex flex-col gap-6">
           <div className="flex justify-between items-center text-sm text-[#63665E] dark:text-[#9EA399]">

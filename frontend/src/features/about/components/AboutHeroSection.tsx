@@ -139,7 +139,7 @@ export default function AboutHeroSection() {
           <div className="flex flex-wrap items-center gap-10 sm:gap-14 pt-2">
             <div>
               <p className="font-serif text-3xl sm:text-4xl text-[#3B523E] dark:text-[#A7B8A9]">
-                CDMX
+                México
               </p>
               <p className="text-xs text-[#6E7168] dark:text-[#8C9287] mt-1">
                 {t("about.statScope")}
