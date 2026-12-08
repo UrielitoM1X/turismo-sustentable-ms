@@ -35,7 +35,7 @@ class AuditEvidenceFile(Base):
 class Experience(Base):
     __tablename__ = "experiences"
 
-    # Definir experiencia turistica sustentable restringida a CDMX
+    # Definir experiencia turistica sustentable en la Republica Mexicana
     id = Column(Integer, primary_key=True, index=True)
     provider_id = Column(Integer, index=True, nullable=False)
     audit_id = Column(Integer, ForeignKey("sustainability_audits.id"), nullable=True, index=True)

@@ -2,6 +2,56 @@ import unicodedata
 from src.schemas.ai_schema import RecommendationRequest, ChatAssistantRequest
 from src.utils.catalog_client import fetch_active_experiences
 
+_MEXICO_STATE_ALIASES: dict[str, str] = {
+    "aguascalientes": "Aguascalientes",
+    "baja california": "Baja California",
+    "bc": "Baja California",
+    "baja california sur": "Baja California Sur",
+    "bcs": "Baja California Sur",
+    "campeche": "Campeche",
+    "chiapas": "Chiapas",
+    "chihuahua": "Chihuahua",
+    "ciudad de mexico": "Ciudad de Mexico",
+    "cdmx": "Ciudad de Mexico",
+    "mexico city": "Ciudad de Mexico",
+    "df": "Ciudad de Mexico",
+    "coahuila": "Coahuila",
+    "colima": "Colima",
+    "durango": "Durango",
+    "estado de mexico": "Estado de Mexico",
+    "edomex": "Estado de Mexico",
+    "guanajuato": "Guanajuato",
+    "guerrero": "Guerrero",
+    "hidalgo": "Hidalgo",
+    "jalisco": "Jalisco",
+    "michoacan": "Michoacan",
+    "morelos": "Morelos",
+    "nayarit": "Nayarit",
+    "nuevo leon": "Nuevo Leon",
+    "oaxaca": "Oaxaca",
+    "puebla": "Puebla",
+    "queretaro": "Queretaro",
+    "quintana roo": "Quintana Roo",
+    "qroo": "Quintana Roo",
+    "san luis potosi": "San Luis Potosi",
+    "slp": "San Luis Potosi",
+    "sinaloa": "Sinaloa",
+    "sonora": "Sonora",
+    "tabasco": "Tabasco",
+    "tamaulipas": "Tamaulipas",
+    "tlaxcala": "Tlaxcala",
+    "veracruz": "Veracruz",
+    "yucatan": "Yucatan",
+    "zacatecas": "Zacatecas",
+}
+
+_LEGACY_CDMX_BOROUGHS = {
+    "alvaro obregon", "azcapotzalco", "benito juarez", "coyoacan",
+    "cuajimalpa de morelos", "cuauhtemoc", "gustavo a. madero", "iztacalco",
+    "iztapalapa", "la magdalena contreras", "miguel hidalgo", "milpa alta",
+    "tlahuac", "tlalpan", "venustiano carranza", "xochimilco",
+}
+
 
 def _normalize(text: str) -> str:
     # Remover diacriticos y convertir a minusculas para comparaciones tolerantes a tildes
@@ -10,6 +60,14 @@ def _normalize(text: str) -> str:
     decomposed = unicodedata.normalize("NFKD", str(text))
     without_marks = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
     return without_marks.lower().strip()
+
+
+def _canonical_state(location: str) -> str:
+    norm = _normalize(location)
+    if norm in _LEGACY_CDMX_BOROUGHS:
+        return "ciudad de mexico"
+    mapped = _MEXICO_STATE_ALIASES.get(norm)
+    return _normalize(mapped) if mapped else norm
 
 
 def _score_experience(exp: dict, prefs: RecommendationRequest) -> tuple[int, list[str]]:
@@ -27,7 +85,10 @@ def _score_experience(exp: dict, prefs: RecommendationRequest) -> tuple[int, lis
             else f"Coincide con tu interes en {exp.get('category')}"
         )
 
-    if prefs.preferred_borough and _normalize(exp.get("borough_cdmx", "")) == _normalize(prefs.preferred_borough):
+    if prefs.preferred_borough and (
+        _normalize(exp.get("borough_cdmx", "")) == _normalize(prefs.preferred_borough)
+        or _canonical_state(exp.get("borough_cdmx", "")) == _canonical_state(prefs.preferred_borough)
+    ):
         score += 25
         reasons.append(
             f"Located in your preferred destination ({prefs.preferred_borough})"
@@ -171,6 +232,16 @@ async def process_conversational_query(query: ChatAssistantRequest) -> dict:
         if loc and _normalize(loc) in text:
             detected_location = loc
             break
+    if not detected_location:
+        for alias, canonical in sorted(_MEXICO_STATE_ALIASES.items(), key=lambda kv: len(kv[0]), reverse=True):
+            if len(alias) >= 4 and alias in text:
+                detected_location = canonical
+                break
+        if not detected_location and any(tok in text.split() for tok in ("cdmx", "df", "slp", "bcs", "qroo")):
+            for tok in ("cdmx", "df", "slp", "bcs", "qroo"):
+                if tok in text.split():
+                    detected_location = _MEXICO_STATE_ALIASES[tok]
+                    break
 
     prefs = RecommendationRequest(
         travel_interests=combined_interests[:20],

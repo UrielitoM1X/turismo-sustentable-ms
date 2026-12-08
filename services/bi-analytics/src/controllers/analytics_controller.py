@@ -240,7 +240,7 @@ def get_admin_bi_dashboard(db: Session) -> dict:
             "experience_id": exp_id,
             "title": cat_exp.get("title") if cat_exp else f"Experiencia #{exp_id}",
             "category": (cat_exp.get("category") if cat_exp else row.category) or "General",
-            "borough_cdmx": (cat_exp.get("borough_cdmx") if cat_exp else "CDMX") or "CDMX",
+            "borough_cdmx": (cat_exp.get("borough_cdmx") if cat_exp else "México") or "México",
             "bookings_count": int(row.bookings_count or 0),
             "tourists": int(row.tourists or 0),
             "revenue": round(float(row.revenue or 0.0), 2),
@@ -250,7 +250,7 @@ def get_admin_bi_dashboard(db: Session) -> dict:
         if len(top_experiences) < 6:
             top_experiences.append(stats)
 
-    # Platform catalog overview and CDMX borough analysis
+    # Platform catalog overview and nationwide state analysis
     total_active_experiences = len(catalog_experiences)
     catalog_providers = {
         int(exp["provider_id"])
@@ -281,7 +281,7 @@ def get_admin_bi_dashboard(db: Session) -> dict:
     })
 
     for exp in catalog_experiences:
-        borough = str(exp.get("borough_cdmx") or "CDMX")
+        borough = str(exp.get("borough_cdmx") or "México")
         cat = str(exp.get("category") or "General")
         borough_agg[borough]["experiences_count"] += 1
         catalog_cat_agg[cat]["experiences_count"] += 1
