@@ -5,8 +5,8 @@ from sqlalchemy import cast, func
 from sqlalchemy.orm import Session
 from src.models.catalog_model import Experience, SustainabilityAudit
 from src.schemas.catalog_schema import (
-    CDMX_BOROUGHS,
     ExperienceCreateRequest,
+    VALID_LOCATIONS,
     normalize_borough,
     normalize_category,
 )
@@ -60,10 +60,10 @@ def create_experience(db: Session, provider_id: int, data: ExperienceCreateReque
         )
 
     canonical_borough = normalize_borough(data.borough_cdmx)
-    if canonical_borough not in CDMX_BOROUGHS:
+    if canonical_borough not in VALID_LOCATIONS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="La experiencia debe ubicarse dentro de una alcaldia valida de la CDMX"
+            detail="La experiencia debe ubicarse dentro de un estado valido de la Republica Mexicana"
         )
 
     geo_point = WKTElement(f"POINT({data.longitude} {data.latitude})", srid=4326)

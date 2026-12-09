@@ -57,11 +57,16 @@ export default function AiGuidePage() {
                         className="text-left bg-white dark:bg-[#2A312C] rounded-2xl p-4 shadow-sm hover:border-[#728C69] border border-transparent transition-all"
                       >
                         <span className="text-[10px] font-bold uppercase text-[#728C69]">
-                          {formatCategory(fullExp.category)} · {fullExp.borough_cdmx}
+                          {formatCategory(fullExp.category || "")} · {fullExp.borough_cdmx}
                         </span>
                         <h4 className="font-serif text-base font-bold mt-1 line-clamp-1">
                           {fullExp.title}
                         </h4>
+                        {sug.explanation && (
+                          <p className="text-[11px] text-[#728C69] dark:text-[#A5B29A] mt-1 line-clamp-2">
+                            {sug.explanation}
+                          </p>
+                        )}
                         <p className="text-xs text-muted-foreground mt-1">
                           ${fullExp.price} {t("common.mxn")} · {t("ai.viewDetail")}
                         </p>

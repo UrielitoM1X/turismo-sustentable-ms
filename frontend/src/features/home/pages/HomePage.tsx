@@ -434,7 +434,13 @@ export default function HomePage() {
           </div>
 
           <div className="relative h-[250px] w-[250px] sm:h-[360px] sm:w-[360px] rounded-full border-[1.5px] border-[#708B63] bg-card shadow-sm z-10 flex flex-col items-center justify-center p-6 text-center transition-colors duration-300">
-            <img src="/hoja.svg" alt="EcoCDMX" className="w-10 h-10 mb-3" />
+            <div className="w-16 h-16 rounded-full bg-[#80FFCC] p-2 mb-3 flex items-center justify-center shadow-sm">
+              <img
+                src="/logo-komuni.png"
+                alt={t("header.brand")}
+                className="w-full h-full object-contain"
+              />
+            </div>
             <span className="font-serif text-2xl sm:text-3xl text-[#1E201D] dark:text-white">
               {t("home.public.orbitTitle")}
             </span>

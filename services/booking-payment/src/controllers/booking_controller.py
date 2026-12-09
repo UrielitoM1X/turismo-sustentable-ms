@@ -353,6 +353,7 @@ def create_stripe_checkout_for_booking(
             base_amount=float(booking.base_amount),
             impact_contribution=float(booking.impact_contribution),
             frontend_origin=req.frontend_origin or settings.frontend_url,
+            locale=req.locale,
         )
     except stripe.StripeError as exc:
         logger.error("Error de Stripe creando Checkout Session para reserva %s: %s", booking.id, exc)

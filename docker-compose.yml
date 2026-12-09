@@ -28,6 +28,9 @@ services:
     environment:
       - DB_URL=postgresql://${DB_USER}:${DB_PASS}@db-core:5432/db_users
       - JWT_SECRET=${JWT_SECRET}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - FACEBOOK_APP_ID=${FACEBOOK_APP_ID:-}
+      - FACEBOOK_APP_SECRET=${FACEBOOK_APP_SECRET:-}
     depends_on:
       db-core:
         condition: service_healthy

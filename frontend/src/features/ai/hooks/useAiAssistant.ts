@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { aiService } from "../../../api/services/aiService";
-import { Experience } from "../../../api/services/catalogService";
+import {
+  aiService,
+  SuggestedExperience,
+  unwrapSuggestedExperiences,
+} from "../../../api/services/aiService";
 import { useLanguage } from "../../../i18n/LanguageContext";
 import { translations } from "../../../i18n/translations";
 
@@ -8,7 +11,7 @@ export function useAiAssistant() {
   const { lang, t } = useLanguage();
   const [message, setMessage] = useState(() => t("ai.defaultPrompt"));
   const [reply, setReply] = useState("");
-  const [suggestions, setSuggestions] = useState<Experience[]>([]);
+  const [suggestions, setSuggestions] = useState<SuggestedExperience[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -34,9 +37,9 @@ export function useAiAssistant() {
 
     setLoading(true);
     try {
-      const res = await aiService.askAssistant(trimmed);
+      const res = await aiService.askAssistant(trimmed, lang);
       setReply(res.assistant_reply || JSON.stringify(res));
-      setSuggestions(Array.isArray(res.suggested_experiences) ? res.suggested_experiences : []);
+      setSuggestions(unwrapSuggestedExperiences(res.suggested_experiences));
     } catch (err: any) {
       setReply(`Error: ${err.message}`);
       setSuggestions([]);

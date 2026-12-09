@@ -14,7 +14,7 @@ export function useCollabForm() {
   const [email, setEmail] = useState("");
   const [organization, setOrganization] = useState("");
   const [orgType, setOrgType] = useState<OrganizationType>("cooperative");
-  const [borough, setBorough] = useState("Xochimilco");
+  const [borough, setBorough] = useState("Ciudad de Mexico");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -44,7 +44,7 @@ export function useCollabForm() {
     setEmail("");
     setOrganization("");
     setOrgType("cooperative");
-    setBorough("Xochimilco");
+    setBorough("Ciudad de Mexico");
     setMessage("");
     setError("");
     setSubmitted(false);

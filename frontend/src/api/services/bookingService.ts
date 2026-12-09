@@ -85,7 +85,8 @@ export const bookingService = {
 
   async createStripeCheckoutSession(
     bookingId: number,
-    frontendOrigin?: string
+    frontendOrigin?: string,
+    locale: "es" | "en" = "es"
   ): Promise<StripeCheckoutResponse> {
     return httpRequest<StripeCheckoutResponse>(
       "/api/bookings/reservations/stripe/checkout-session",
@@ -94,6 +95,7 @@ export const bookingService = {
         body: JSON.stringify({
           booking_id: bookingId,
           frontend_origin: frontendOrigin,
+          locale,
         }),
       }
     );

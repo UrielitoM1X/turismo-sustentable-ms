@@ -114,8 +114,12 @@ export default function Header() {
           onClick={() => goTo(ROUTES.HOME)}
           className="text-sm font-bold tracking-widest text-foreground flex items-center gap-2 ml-2"
         >
-          <div className="bg-green-700/10 p-1.5 rounded-full flex items-center justify-center">
-            <img src="/hoja.svg" alt={t("header.brand")} className="w-4 h-4" />
+          <div className="bg-[#80FFCC] p-1 rounded-full flex items-center justify-center shadow-sm">
+            <img
+              src="/logo-komuni.png"
+              alt={t("header.brand")}
+              className="w-6 h-6 object-contain"
+            />
           </div>
           <span>{t("header.brand")}</span>
         </button>
