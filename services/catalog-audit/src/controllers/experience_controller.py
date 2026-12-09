@@ -1,10 +1,11 @@
 from fastapi import HTTPException, status
 from geoalchemy2 import Geometry
 from geoalchemy2.elements import WKTElement
-from sqlalchemy import cast, func
+from sqlalchemy import cast, func, or_
 from sqlalchemy.orm import Session
 from src.models.catalog_model import Experience, SustainabilityAudit
 from src.schemas.catalog_schema import (
+    CDMX_BOROUGHS,
     ExperienceCreateRequest,
     VALID_LOCATIONS,
     normalize_borough,
@@ -112,11 +113,22 @@ def search_experiences(
     query = _query_with_coords(db).filter(Experience.is_active.is_(True))
 
     if q:
-        query = query.filter(Experience.title.ilike(f"%{q}%"))
+        query = query.filter(
+            or_(
+                Experience.title.ilike(f"%{q}%"),
+                Experience.borough_cdmx.ilike(f"%{q}%"),
+            )
+        )
     if category:
         query = query.filter(Experience.category == str(normalize_category(category)))
     if borough:
-        query = query.filter(Experience.borough_cdmx == normalize_borough(borough))
+        canonical_loc = normalize_borough(borough)
+        if canonical_loc == "Ciudad de Mexico":
+            query = query.filter(
+                Experience.borough_cdmx.in_(["Ciudad de Mexico", *CDMX_BOROUGHS])
+            )
+        else:
+            query = query.filter(Experience.borough_cdmx == canonical_loc)
     if pet_friendly is not None:
         query = query.filter(Experience.pet_friendly == pet_friendly)
     if accessible is not None:

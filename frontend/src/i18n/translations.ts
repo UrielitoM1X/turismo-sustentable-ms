@@ -120,7 +120,9 @@ export const translations: Record<Lang, Record<string, string>> = {
     // Catalog & Cards
     "catalog.badge": "Catálogo Verificado · República Mexicana",
     "catalog.title": "Explora experiencias sustentables",
-    "catalog.searchPlaceholder": "Buscar por actividad o estado (ej. Oaxaca, Jalisco, CDMX)...",
+    "catalog.searchPlaceholder": "Buscar por actividad o estado (ej. Oaxaca, Jalisco, Chiapas)...",
+    "catalog.stateFilterLabel": "Filtrar por estado de México",
+    "catalog.allStates": "Todos los estados (32)",
     "catalog.catAll": "Todas",
     "catalog.catNature": "Naturaleza",
     "catalog.catCulture": "Cultura",
@@ -714,7 +716,9 @@ export const translations: Record<Lang, Record<string, string>> = {
     // Catalog & Cards
     "catalog.badge": "Verified Catalog · Mexican Republic",
     "catalog.title": "Explore sustainable experiences",
-    "catalog.searchPlaceholder": "Search by activity or state (e.g. Oaxaca, Jalisco, CDMX)...",
+    "catalog.searchPlaceholder": "Search by activity or state (e.g. Oaxaca, Jalisco, Chiapas)...",
+    "catalog.stateFilterLabel": "Filter by Mexican state",
+    "catalog.allStates": "All states (32)",
     "catalog.catAll": "All",
     "catalog.catNature": "Nature",
     "catalog.catCulture": "Culture",

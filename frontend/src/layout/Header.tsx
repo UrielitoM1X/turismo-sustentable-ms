@@ -112,16 +112,16 @@ export default function Header() {
       <div className="container mx-auto flex h-16 items-center justify-between px-4 lg:px-8">
         <button
           onClick={() => goTo(ROUTES.HOME)}
-          className="text-sm font-bold tracking-widest text-foreground flex items-center gap-2 ml-2"
+          aria-label={t("header.brand")}
+          className="flex items-center gap-2 ml-1 group focus:outline-none"
         >
-          <div className="bg-[#80FFCC] p-1 rounded-full flex items-center justify-center shadow-sm">
+          <div className="bg-[#728C69] group-hover:bg-[#5E7656] px-3.5 py-1.5 rounded-full flex items-center justify-center shadow-sm transition-colors">
             <img
               src="/logo-komuni.png"
               alt={t("header.brand")}
-              className="w-6 h-6 object-contain"
+              className="h-5 sm:h-6 w-auto object-contain"
             />
           </div>
-          <span>{t("header.brand")}</span>
         </button>
 
         <nav className="hidden items-center gap-6 md:flex">

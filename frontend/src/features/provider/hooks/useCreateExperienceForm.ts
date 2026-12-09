@@ -3,7 +3,7 @@ import { catalogService } from "../../../api/services/catalogService";
 import { useAuth } from "../../../context/AuthContext";
 import { useCatalog } from "../../../context/CatalogContext";
 import { useLanguage } from "../../../i18n/LanguageContext";
-import { CDMX_BOROUGH_COORDS } from "../../../shared/constants/catalog";
+import { MEXICO_STATE_COORDS } from "../../../shared/constants/catalog";
 
 interface UseCreateExperienceFormOptions {
   onSuccess: (message: string) => void;
@@ -80,7 +80,7 @@ export function useCreateExperienceForm({
         setCreatedAuditId(auditId);
       }
 
-      const coords = CDMX_BOROUGH_COORDS[borough] || { lat: 19.4326, lng: -99.1332 };
+      const coords = MEXICO_STATE_COORDS[borough] || { lat: 19.4326, lng: -99.1332 };
 
       await catalogService.createExperience({
         title: titleTrim,

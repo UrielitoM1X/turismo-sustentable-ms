@@ -1,7 +1,7 @@
 import React from "react";
 import { AlertCircle, ArrowRight, CheckCircle2, Leaf } from "lucide-react";
 import { useLanguage } from "../../../i18n/LanguageContext";
-import { CDMX_BOROUGHS } from "../../../shared/constants/catalog";
+import { MEXICO_STATES } from "../../../shared/constants/catalog";
 import CollabBenefitsPanel from "../components/CollabBenefitsPanel";
 import { OrganizationType, useCollabForm } from "../hooks/useCollabForm";
 
@@ -135,9 +135,9 @@ export default function CollabPage() {
                         onChange={(e) => form.setBorough(e.target.value)}
                         className="w-full bg-[#F2EFE9] dark:bg-[#18201C] rounded-xl px-3 h-11 text-sm focus:outline-none focus:ring-2 focus:ring-[#728C69]"
                       >
-                        {CDMX_BOROUGHS.map((alc) => (
-                          <option key={alc} value={alc}>
-                            {alc}
+                        {MEXICO_STATES.map((state) => (
+                          <option key={state} value={state}>
+                            {state}
                           </option>
                         ))}
                       </select>

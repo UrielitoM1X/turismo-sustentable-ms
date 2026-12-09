@@ -3,6 +3,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { useCatalog } from "../../../context/CatalogContext";
 import { useModals } from "../../../context/ModalContext";
 import { useLanguage } from "../../../i18n/LanguageContext";
+import { MEXICO_STATES } from "../../../shared/constants/catalog";
 import ExperienceCard from "../components/ExperienceCard";
 import { useCatalogFilters } from "../hooks/useCatalogFilters";
 
@@ -15,6 +16,8 @@ export default function CatalogPage() {
   const {
     searchText,
     setSearchText,
+    stateFilter,
+    setStateFilter,
     categoryFilter,
     setCategoryFilter,
     onlyPetFriendly,
@@ -41,16 +44,32 @@ export default function CatalogPage() {
         <h1 className="font-serif text-3xl sm:text-4xl mt-1">{t("catalog.title")}</h1>
       </div>
 
-      <div className="bg-white dark:bg-[#2A312C] rounded-3xl p-4 sm:p-5 shadow-sm mb-8 flex flex-col md:flex-row gap-4 items-center justify-between">
-        <input
-          type="text"
-          placeholder={t("catalog.searchPlaceholder")}
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          className="w-full md:w-80 bg-[#F2EFE9] dark:bg-[#18201C] rounded-xl px-4 h-11 text-sm focus:outline-none focus:ring-2 focus:ring-[#728C69]"
-        />
+      <div className="bg-white dark:bg-[#2A312C] rounded-3xl p-4 sm:p-5 shadow-sm mb-8 space-y-4">
+        <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
+          <input
+            type="text"
+            placeholder={t("catalog.searchPlaceholder")}
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            className="flex-1 bg-[#F2EFE9] dark:bg-[#18201C] rounded-xl px-4 h-11 text-sm focus:outline-none focus:ring-2 focus:ring-[#728C69]"
+          />
 
-        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <select
+            aria-label={t("catalog.stateFilterLabel")}
+            value={stateFilter}
+            onChange={(e) => setStateFilter(e.target.value)}
+            className="w-full md:w-60 bg-[#F2EFE9] dark:bg-[#18201C] rounded-xl px-3.5 h-11 text-sm focus:outline-none focus:ring-2 focus:ring-[#728C69]"
+          >
+            <option value="Todos">{t("catalog.allStates")}</option>
+            {MEXICO_STATES.map((state) => (
+              <option key={state} value={state}>
+                {state}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
           {categoryOptions.map((cat) => (
             <button
               key={cat.value}

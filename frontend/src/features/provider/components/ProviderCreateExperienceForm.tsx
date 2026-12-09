@@ -1,7 +1,7 @@
 import React from "react";
 import { Paperclip } from "lucide-react";
 import { useLanguage } from "../../../i18n/LanguageContext";
-import { CATALOG_CATEGORIES, CDMX_BOROUGHS } from "../../../shared/constants/catalog";
+import { CATALOG_CATEGORIES, MEXICO_STATES } from "../../../shared/constants/catalog";
 
 interface ProviderCreateExperienceFormProps {
   form: {
@@ -118,9 +118,9 @@ export default function ProviderCreateExperienceForm({
               onChange={(e) => form.setBorough(e.target.value)}
               className="w-full text-xs p-3 rounded-xl bg-[#F4F1EA] dark:bg-[#1E2420]"
             >
-              {CDMX_BOROUGHS.map((alc) => (
-                <option key={alc} value={alc}>
-                  {alc}
+              {MEXICO_STATES.map((state) => (
+                <option key={state} value={state}>
+                  {state}
                 </option>
               ))}
             </select>
