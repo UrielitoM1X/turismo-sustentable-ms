@@ -5,6 +5,7 @@ import { useModals } from "../../../context/ModalContext";
 import { useLanguage } from "../../../i18n/LanguageContext";
 import { MEXICO_STATES } from "../../../shared/constants/catalog";
 import ExperienceCard from "../components/ExperienceCard";
+import MexicoDestinationMap from "../components/MexicoDestinationMap";
 import { useCatalogFilters } from "../hooks/useCatalogFilters";
 
 export default function CatalogPage() {
@@ -105,6 +106,12 @@ export default function CatalogPage() {
           </button>
         </div>
       </div>
+
+      <MexicoDestinationMap
+        experiences={experiences}
+        selectedState={stateFilter}
+        onSelectState={setStateFilter}
+      />
 
       {filteredExperiences.length === 0 ? (
         <div className="bg-white dark:bg-[#2A312C] rounded-3xl p-10 text-center">

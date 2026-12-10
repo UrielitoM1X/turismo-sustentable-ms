@@ -31,24 +31,12 @@ export default function AboutHeroSection() {
               </div>
             </div>
 
-            <div className="relative w-[280px] h-[280px] sm:w-[390px] sm:h-[390px] md:w-[425px] md:h-[425px] rounded-full overflow-hidden shadow-inner flex items-center justify-center bg-[#DFCFAF]">
-              <div className="relative w-full h-full">
-                <div className="absolute top-[22%] right-[20%] w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#EFE2BA]" />
-                <svg
-                  viewBox="0 0 400 250"
-                  preserveAspectRatio="none"
-                  className="absolute bottom-[28%] left-0 w-full h-[45%]"
-                >
-                  <polygon points="-20,250 115,65 270,250" fill="#AAB08E" />
-                  <polygon points="160,250 305,95 430,250" fill="#AAB08E" />
-                </svg>
-                <div className="absolute bottom-0 left-0 w-full h-[33%] bg-[#729794]">
-                  <svg viewBox="0 0 400 100" preserveAspectRatio="none" className="w-full h-full">
-                    <path d="M-10,25 Q90,5 200,25 T410,25" fill="none" stroke="#F2EFE9" strokeWidth="4" />
-                    <path d="M-10,65 Q120,45 240,65 T410,60" fill="none" stroke="#F2EFE9" strokeWidth="3.5" />
-                  </svg>
-                </div>
-              </div>
+            <div className="relative w-[280px] h-[280px] sm:w-[390px] sm:h-[390px] md:w-[425px] md:h-[425px] rounded-full border-[1.5px] border-[#0CA86F] bg-[#10D48E] overflow-hidden shadow-lg flex items-center justify-center p-8 transition-colors duration-300">
+              <img
+                src="/logo-komuni.png"
+                alt={t("header.brand")}
+                className="w-[82%] h-auto object-contain select-none"
+              />
             </div>
 
             <div className="absolute bottom-5 right-6 sm:bottom-6 sm:right-14 z-20 flex items-center gap-2.5 rounded-full bg-[#FAF9F5] dark:bg-[#1E2722] px-5 py-2.5 shadow-[0_8px_20px_rgba(0,0,0,0.08)] border border-black/5 dark:border-white/10 transition-colors duration-300">

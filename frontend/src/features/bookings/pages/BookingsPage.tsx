@@ -1,11 +1,13 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { CheckCircle2, Info, X } from "lucide-react";
+import { CheckCircle2, Info, QrCode, X } from "lucide-react";
+import { TouristBooking } from "../../../api/services/bookingService";
 import { useAuth } from "../../../context/AuthContext";
 import { useBookings } from "../../../context/BookingsContext";
 import { useCatalog } from "../../../context/CatalogContext";
 import { useLanguage } from "../../../i18n/LanguageContext";
 import { ROUTES } from "../../../router/routes";
+import BookingTicketModal from "../components/BookingTicketModal";
 import { formatBreakdownChips } from "../components/CheckoutModal";
 import { useStripeReturn } from "../hooks/useStripeReturn";
 
@@ -16,6 +18,7 @@ export default function BookingsPage() {
   const { experiences } = useCatalog();
   const { bookings, loading, error, reloadBookings } = useBookings();
   const { banner, dismissBanner } = useStripeReturn();
+  const [selectedTicket, setSelectedTicket] = useState<TouristBooking | null>(null);
 
   useEffect(() => {
     reloadBookings();
@@ -136,16 +139,36 @@ export default function BookingsPage() {
                     </div>
                   )}
                 </div>
-                <span
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold self-start sm:self-center ${statusBadgeClass}`}
-                >
-                  {formatStatus(b.status)}
-                </span>
+                <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
+                  <span
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold ${statusBadgeClass}`}
+                  >
+                    {formatStatus(b.status)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTicket(b)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#728C69] hover:bg-[#5B7153] text-white transition"
+                  >
+                    <QrCode className="w-3.5 h-3.5" />
+                    {t("bookings.viewReceipt")}
+                  </button>
+                </div>
               </div>
             );
           })}
         </div>
       )}
+
+      <BookingTicketModal
+        booking={selectedTicket}
+        experience={
+          selectedTicket
+            ? experiences.find((e) => Number(e.id) === Number(selectedTicket.experience_id))
+            : undefined
+        }
+        onClose={() => setSelectedTicket(null)}
+      />
     </main>
   );
 }

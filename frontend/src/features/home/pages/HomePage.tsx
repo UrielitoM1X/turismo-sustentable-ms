@@ -433,20 +433,12 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="relative h-[250px] w-[250px] sm:h-[360px] sm:w-[360px] rounded-full border-[1.5px] border-[#708B63] bg-card shadow-sm z-10 flex flex-col items-center justify-center p-6 text-center transition-colors duration-300">
-            <div className="rounded-full bg-[#728C69] px-5 py-2.5 mb-3 flex items-center justify-center shadow-sm">
-              <img
-                src="/logo-komuni.png"
-                alt={t("header.brand")}
-                className="h-7 sm:h-8 w-auto object-contain"
-              />
-            </div>
-            <span className="font-serif text-xl sm:text-2xl text-[#1E201D] dark:text-white">
-              {t("home.public.orbitTitle")}
-            </span>
-            <span className="text-xs text-muted-foreground mt-2 max-w-[200px]">
-              {t("home.public.orbitSubtitle")}
-            </span>
+          <div className="relative h-[250px] w-[250px] sm:h-[360px] sm:w-[360px] rounded-full border-[1.5px] border-[#0CA86F] bg-[#10D48E] overflow-hidden shadow-lg z-10 flex items-center justify-center p-8 transition-colors duration-300">
+            <img
+              src="/logo-komuni.png"
+              alt={t("header.brand")}
+              className="w-[82%] h-auto object-contain select-none"
+            />
           </div>
         </div>
 
